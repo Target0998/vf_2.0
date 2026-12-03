@@ -456,7 +456,7 @@ async function ertekek() {
 // the site, e.g. bank transfers – confirmed amounts only, by hand) + card donations, live from Stripe (donate-api).
 const FUTAS_IMG = path.join(ROOT, 'content/futas/kezenallas.jpg');
 const FUTAS_COUNTER_NOTE = 'CÍM = a NEM a honlapon, kártyával érkezett összeg forintban (átutalások, korábbi gyűjtés – csak ellenőrzött összeg!), pl. 350 000. A honlapon kártyával adott adományokat a /futas/ oldal magától hozzáadja a Stripe-ból – azokat ide ne írd be!';
-const NOTICE_TEXT = '*Futás kampány* A célunk felét közösen elértük! Október 16-án Budapestről Kerecsendig futunk váltóban, hogy a második felét is összegyűjtsük. Fuss velünk – támogasd te is!';
+const NOTICE_TEXT = '*Rendszeres támogatás* 50 új rendszeres támogatót keresünk – legyél te is az egyikük!';
 
 async function futas() {
     await upsert('pages', 'futas', async (old) => ({
@@ -587,10 +587,11 @@ async function draftSamples() {
     }
 }
 
-// Notice bar → the Futás campaign (VF-067). *label* at the start of the text is shown in bold. Integrations may not be allowed to change theme settings;
+// Notice bar → the Rendszeres campaign (VF-092; before: Futás, VF-067). A link to /rendszeres/ also shows the supporter counter
+// (partials/notice-supporters.hbs). *label* at the start of the text is shown in bold. Integrations may not be allowed to change theme settings;
 // then it prints what to set by hand.
 async function notice() {
-    const link = '/futas/';
+    const link = '/rendszeres/';
     const text = NOTICE_TEXT;
     const manual = () => log(`set by hand: Design → Theme settings → show_notice = on, notice_link = ${link}, notice_text = ${text}`);
     try {

@@ -195,6 +195,11 @@ button { font: inherit; cursor: pointer; }
 .notice-cta { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .notice:hover { opacity: 1; }
 .notice:hover .notice-cta { opacity: .8; }
+/* supporter counter in the notice (partials/notice-supporters.hbs) */
+.notice-progress { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; font-size: 15px; }
+.notice-bar { width: 140px; height: 10px; border-radius: var(--radius-pill); background: rgba(0,0,0,.14); overflow: hidden; flex: none; }
+.notice-bar i { display: block; height: 100%; width: var(--p, 0%); min-width: 10px; background: #A21738; border-radius: inherit; transition: width .6s ease; }
+.notice-count b { font-weight: 800; }
 
 /* — header — */
 .site-header { display: flex; align-items: center; gap: 30px; padding: 18px var(--gutter); max-width: var(--max); margin: 0 auto; position: relative; }
@@ -758,6 +763,7 @@ button { font: inherit; cursor: pointer; }
   .nav-donate { padding: 9px 14px; font-size: 14px; }
 
   .notice { flex-direction: column; gap: 4px; font-size: 15px; }
+  .notice-progress { flex-wrap: wrap; justify-content: center; gap: 4px 10px; font-size: 14px; }
 
   .hero-copy { padding-bottom: 32px; }
   .hero-media { margin: 0 12px 12px; border-radius: 24px; }

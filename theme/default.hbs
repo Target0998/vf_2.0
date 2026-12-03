@@ -17,6 +17,7 @@
     {{#if @custom.show_notice}}
         <a class="notice" href="{{@custom.notice_link}}">
             <span class="notice-text">{{@custom.notice_text}}</span>{{> "hl"}}
+            {{#match @custom.notice_link "~" "/rendszeres"}}{{> "notice-supporters"}}{{/match}}
             <b class="notice-cta">Részletek →</b>
         </a>
     {{/if}}

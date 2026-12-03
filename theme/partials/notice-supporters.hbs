@@ -1,0 +1,13 @@
+{{!-- Small supporter counter in the notice bar, shown when notice_link points to /rendszeres/ (see default.hbs).
+      Same data as the counter on page-rendszeres.hbs: start = the page's publish date, manual numbers = the titles of
+      the hidden rendszeres-tamogatok / rendszeres-ujak pages; main.js (initSupporters) adds the live Stripe numbers. --}}
+<span class="notice-progress" data-supporters data-goal="50" data-live="{{@custom.donate_api_url}}"
+    {{~#get "pages" filter="slug:[rendszeres,rendszeres-tamogatok,rendszeres-ujak]" limit="3"}}{{#foreach pages}}
+        {{~#match slug "rendszeres"}} data-since="{{date published_at format="YYYY-MM-DD"}}"{{/match}}
+        {{~#match slug "rendszeres-tamogatok"}} data-manual="{{title}}"{{/match}}
+        {{~#match slug "rendszeres-ujak"}} data-manual-new="{{title}}"{{/match}}
+    {{~/foreach}}{{/get~}}
+>
+    <span class="notice-bar" role="progressbar" aria-label="Új rendszeres támogatók" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0"><i></i></span>
+    <span class="notice-count"><b><span data-new>0</span> / 50</b> új · már <span data-count>…</span> fő támogat</span>
+</span>
