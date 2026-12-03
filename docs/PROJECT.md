@@ -165,6 +165,8 @@ https://vilagitanifogok.hu/rendszeres/?utm_source=facebook&utm_medium=paid_video
 ```
 Keep the values short, lowercase, no accents. Facebook's own `fbclid` is ignored.
 
+**Setting up an ad** (Ads Manager): ad level → Destination: Website → paste the full link into *Website URL* (or the part after `?` into *URL parameters*). Boosted page post: the button's web address = the full link. Organic post: `utm_medium=organic`. Objective **Traffic → Link clicks**: landing-page-view and conversion goals need a pixel. Compare videos with an **A/B test**, variable = Creative, at least a week. Optional: `utm_source={{site_source_name}}` (Meta fills in `fb` / `ig`); keep `utm_content` a fixed name per video (ad names change and have accents). The ads can only start after the prod release. Team guide with a link builder (Hungarian): https://claude.ai/artifact/HQ1S31rGZXvBx5bu2ymhKN
+
 | Question | Where to look |
 |---|---|
 | Reach, views, ThruPlay, cost, link clicks per video | Ads Manager. Run it as an **A/B test** (Experiments), so Meta splits the audience between the videos |
