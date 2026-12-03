@@ -1,13 +1,14 @@
 // Minimal HTTP wrapper around createCheckout (no dependencies).
 //   POST /checkout  { amount, frequency, email?, name?, campaign?, return_path? } → { url }
 //   GET  /campaign/<slug>  → { total, donations, updated }  live card total of a campaign (see campaign.js)
+//   GET  /supporters?since=YYYY-MM-DD  → { running, new }  monthly card supporters now / started since (see campaign.js)
 //   POST /webhook  Stripe events → donor as Ghost member (see donors.js)
 //   GET|POST /track/<slug>  live position of a campaign run;  GET /track/<slug>.gpx?token=…  the run as GPX (see track.js)
 //   GET  /admin/  organisers' list of all card donations, filterable; password ADMIN_PASSWORD (see admin.js)
 //   GET  /health
 import http from 'node:http';
 import { createCheckout } from './checkout.js';
-import { campaignTotal, recordMock } from './campaign.js';
+import { campaignTotal, monthlySupporters, recordMock } from './campaign.js';
 import { verifyEvent, donorFromSession, syncDonor } from './donors.js';
 import { adminRoute } from './admin.js';
 import { trackConfig, isToken, parseFixes, addFixes, trackStatus, trackGpx, hasRoute } from './track.js';
@@ -55,6 +56,14 @@ const server = http.createServer(async (req, res) => {
             return send(res, err.status || 500, { error: err.message }, origin);
         }
     }
+    if (req.method === 'GET' && pathname === '/supporters') {
+        try {
+            const since = new URL(req.url, 'http://x').searchParams.get('since');
+            return send(res, 200, await monthlySupporters(since, env), origin, { 'Cache-Control': 'no-cache' });
+        } catch (err) {
+            return send(res, err.status || 500, { error: err.message }, origin);
+        }
+    }
     const run = pathname.match(/^\/track\/([a-z0-9-]{1,40})\/?$/);
     if (run) return trackRoute(req, res, run[1], origin);
     const gpx = pathname.match(/^\/track\/([a-z0-9-]{1,40})\.gpx$/);
@@ -77,7 +86,7 @@ const server = http.createServer(async (req, res) => {
     try {
         const input = JSON.parse(raw || '{}');
         const result = await createCheckout(input, env);
-        if (!env.STRIPE_SECRET_KEY && input.campaign) recordMock(input.campaign, Math.round(Number(input.amount)));
+        if (!env.STRIPE_SECRET_KEY) recordMock(input.campaign, Math.round(Number(input.amount)), input.frequency === 'monthly');
         console.log(`[checkout] ${input.frequency} ${input.amount} Ft${input.campaign ? ` [${input.campaign}]` : ''} → ${env.STRIPE_SECRET_KEY ? 'stripe' : 'mock'}`);
         send(res, 200, result, origin);
     } catch (err) {

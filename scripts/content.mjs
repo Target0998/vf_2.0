@@ -12,7 +12,7 @@
 //     GHOST_URL=https://vilagitanifogok.hu GHOST_ADMIN_API_KEY=<id:secret> node scripts/content.mjs
 //   Local: node scripts/content.mjs   (logs in with the seed's owner account from .env)
 //   One page only, overwriting hand edits:  node scripts/content.mjs --only=atlathatosag --force
-//   Steps: tevekenysegunk video kapcsolat atlathatosag adatvedelem top-plusz galeria rolunk ertekek futas kozlemeny samples notice
+//   Steps: tevekenysegunk video kapcsolat atlathatosag adatvedelem top-plusz galeria rolunk ertekek futas rendszeres kozlemeny samples notice
 
 import { readFile } from 'node:fs/promises';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -500,6 +500,38 @@ async function futas() {
     log('page created: futas-gyujtes (amount 0)');
 }
 
+// --- Rendszeres támogatói kampány (5d) ---------------------------------------------------------
+// /rendszeres/ uses page-rendszeres.hbs. Facebook video ads point here (with utm tags, see PROJECT.md).
+// Counter: every running monthly card subscription in Stripe (live) + TITLE of the hidden "rendszeres-tamogatok" page
+// (bank standing orders, by hand); bar: those started since the page's publish date + TITLE of "rendszeres-ujak".
+const RSZ_NOTES = {
+    'rendszeres-tamogatok': 'CÍM = hány rendszeres támogatónk utal most banki állandó átutalással (pl. 12). A kártyás havi támogatókat a /rendszeres/ oldal magától számolja a Stripe-ból – azokat ide ne írd be!',
+    'rendszeres-ujak': 'CÍM = ebből hány ÚJ, a kampány kezdete (a /rendszeres/ oldal közzétételi dátuma) óta indult állandó átutalás (pl. 2). Az új kártyás támogatókat az oldal magától számolja.'
+};
+
+async function rendszeres() {
+    await upsert('pages', 'rendszeres', async (old) => ({
+        title: 'Legyél te is az 50 új rendszeres támogatónk egyike',
+        meta_title: 'A jelenléthez támogatók kellenek – legyél rendszeres támogatónk!',
+        meta_description: 'Idén karácsonykor 50 új rendszeres támogatót keresünk, hogy az új évben is kiszámíthatóan folytathassuk a munkát a kerecsendi gyerekekért és családokért.',
+        custom_excerpt: 'Idén karácsonykor 50 új rendszeres támogatót keresünk, hogy az új évben is kiszámíthatóan és biztonságban folytathassuk a munkát Kerecsenden.',
+        ...(existsSync(FUTAS_IMG) && !old?.feature_image ? { feature_image: await upload(FUTAS_IMG), feature_image_alt: 'Kerecsendi gyerek kézenállás közben az úton' } : {}),
+        html: [
+            P('Ma már havonta átlagosan 300-an fordulnak hozzánk segítségért, programjaink és fejlesztéseink pedig mintegy 170 gyermeket érintenek. A koragyermekkori fejlesztéstől a fiataloknak szervezett közösségi programokon át a családok mindennapi támogatásáig számos területen dolgozunk.',
+                'Ahhoz, hogy ezt a munkát hosszú távon is folytathassuk, kiszámítható működésre van szükségünk. Olyan támogatói közösséget szeretnénk építeni, amelyre nemcsak a nehéz időszakokban, hanem egész évben számíthatunk.'),
+            H2('Ezt a munkát egész évben kiszámíthatóan akarjuk folytatni. Most arra kérünk, hogy ebben támogass minket!')
+        ].join('\n')
+    }));
+
+    for (const [slug, note] of Object.entries(RSZ_NOTES)) {
+        const counter = await get('pages', slug);
+        if (counter) { log(`page /${slug}/ exists (manual: ${counter.title})`); continue; }
+        if (DRY) { log(write(`create hidden page ${slug} (0)`)); continue; }
+        await api('POST', '/pages/', { pages: [{ title: '0', slug, status: 'published', tags: [{ name: '#blokk' }], custom_excerpt: note }] });
+        log(`page created: ${slug} (0)`);
+    }
+}
+
 // --- Közlemény post (VF-036) -------------------------------------------------------------------
 const KOZLEMENY_SLUG = 'vilagithatunk-a-megmaradasunkert-kuzdunk';
 
@@ -591,6 +623,7 @@ try {
     await run('rolunk', rolunk);
     await run('ertekek', ertekek);
     await run('futas', futas);
+    await run('rendszeres', rendszeres);
     console.log('Napló');
     await run('kozlemeny', kozlemeny);
     await run('samples', draftSamples);

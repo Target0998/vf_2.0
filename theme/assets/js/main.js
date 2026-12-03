@@ -210,6 +210,7 @@
                         newsletter: !!(newsletterEl && newsletterEl.checked && email),
                         campaign: form.getAttribute('data-campaign') || undefined,
                         return_path: form.getAttribute('data-return') || undefined,
+                        utm: utmParams(),
                         site: window.location.origin
                     })
                 });
@@ -238,6 +239,20 @@
     }
 
     /* Ghost Members – free signup for the Napló newsletter. Never blocks the donation. */
+    // utm_* of the landing URL (e.g. ?utm_source=facebook&utm_content=video-a), sent with the checkout so Stripe
+    // records which ad a donation came from. Read from the address bar only: nothing is stored in the browser.
+    function utmParams() {
+        var out = {}, any = false;
+        try {
+            var q = new URLSearchParams(window.location.search);
+            ['source', 'medium', 'campaign', 'content', 'term'].forEach(function (k) {
+                var v = q.get('utm_' + k);
+                if (v) { out[k] = v.slice(0, 100); any = true; }
+            });
+        } catch (e) { /* old browser: no tags */ }
+        return any ? out : undefined;
+    }
+
     function subscribe(email, name) {
         var base = window.location.origin + '/members/api';
         return fetch(base + '/integrity-token/', { credentials: 'same-origin' })
@@ -292,7 +307,42 @@
             setInterval(refresh, 60000);
             document.addEventListener('visibilitychange', refresh);
         });
+        initSupporters();
         initCopyLinks();
+    }
+
+    // [data-supporters] (/rendszeres/): counts people, not money. From the donate API (/supporters?since=…, see
+    // donate-api/campaign.js): running = everyone giving monthly by card now, new = those who started on or after
+    // data-since. data-manual / data-manual-new = the same for bank standing orders, typed in by hand. Bar = new / goal.
+    function initSupporters() {
+        Array.prototype.forEach.call(document.querySelectorAll('[data-supporters]'), function (el) {
+            var goal = parseAmount(el.getAttribute('data-goal'));
+            var manual = parseAmount(el.getAttribute('data-manual'));
+            var manualNew = parseAmount(el.getAttribute('data-manual-new'));
+            if (!goal) return;
+            var set = function (sel, text) { var t = el.querySelector(sel); if (t) t.textContent = text; };
+            var show = function (running, fresh) {
+                set('[data-count]', fmt(running));
+                set('[data-new]', fmt(fresh));
+                var bar = el.querySelector('[role="progressbar"]'); if (bar) bar.setAttribute('aria-valuenow', String(fresh));
+                el.style.setProperty('--p', Math.min(100, fresh / goal * 100).toFixed(1) + '%');
+                el.classList.add('is-ready');
+            };
+            show(manual, manualNew);
+            var api = (el.getAttribute('data-live') || '').trim().replace(/\/checkout\/?$/, '');
+            var since = el.getAttribute('data-since');
+            if (!api || !since || !window.fetch) return;
+            var refresh = function () {
+                if (document.hidden) return;
+                fetch(api + '/supporters?since=' + encodeURIComponent(since))
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .then(function (d) { if (d && typeof d.running === 'number') show(manual + d.running, manualNew + d.new); })
+                    .catch(function () { /* keep showing the manual numbers */ });
+            };
+            refresh();
+            setInterval(refresh, 60000);
+            document.addEventListener('visibilitychange', refresh);
+        });
     }
 
     function showProgress(el, goal, total) {

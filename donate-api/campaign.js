@@ -8,10 +8,12 @@
 const CACHE_MS = 60_000;
 const cache = new Map();   // slug → { at, value, pending }
 const mockTotals = new Map();
+let mockMonthly = 0;
 
 /** Mock mode (no STRIPE_SECRET_KEY): count mock donations in memory so the flow can be tested locally. */
-export function recordMock(slug, amount) {
+export function recordMock(slug, amount, monthly = false) {
     if (isSlug(slug)) mockTotals.set(slug, (mockTotals.get(slug) || 0) + amount);
+    if (monthly) mockMonthly++;
 }
 
 /**
@@ -58,6 +60,45 @@ async function compute(slug, env) {
     }
 
     return { campaign: slug, total: Math.round(total), donations, updated: new Date().toISOString() };
+}
+
+// How many people give monthly by card right now, whatever page or campaign they came from (the /rendszeres/
+// counter: "Akik már támogatnak"), and how many of them started on or after `since` (the campaign's new supporters).
+//   running = Subscriptions with status active or past_due (past_due: a renewal failed, Stripe is still retrying)
+// Cached like the totals. Bank standing orders aren't in Stripe: the site adds those by hand.
+const RUNNING = ['active', 'past_due'];
+const supCache = new Map(); // since → { at, value, pending }
+
+/**
+ * @param {string} since  YYYY-MM-DD (Budapest time), start of the campaign
+ * @returns {Promise<{running: number, new: number, since: string, updated: string, mock?: true}>}
+ */
+export async function monthlySupporters(since, env) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(since || '') || Number.isNaN(Date.parse(since))) throw httpError(400, 'Hibás dátum (ÉÉÉÉ-HH-NN).');
+    if (!env.STRIPE_SECRET_KEY) return { running: mockMonthly, new: mockMonthly, since, updated: new Date().toISOString(), mock: true };
+    const hit = supCache.get(since);
+    if (hit?.value && Date.now() - hit.at < CACHE_MS) return hit.value;
+    if (hit?.pending) return hit.pending;
+    const from = Math.floor(new Date(`${since}T00:00:00+01:00`).getTime() / 1000);
+    const pending = (async () => {
+        let running = 0, fresh = 0;
+        for (const status of RUNNING) {
+            for await (const sub of list('subscriptions', { status }, env)) {
+                running++;
+                if (sub.created >= from) fresh++;
+            }
+        }
+        return { running, new: fresh, since, updated: new Date().toISOString() };
+    })()
+        .then((value) => { supCache.set(since, { at: Date.now(), value }); return value; })
+        .catch((err) => {
+            console.error('[supporters]', err.message);
+            if (hit?.value) { supCache.set(since, hit); return hit.value; }
+            supCache.delete(since);
+            throw httpError(502, 'A támogatók száma most nem elérhető.');
+        });
+    supCache.set(since, { ...hit, pending });
+    return pending;
 }
 
 async function* search(resource, query, env, expand = []) {

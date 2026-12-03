@@ -247,6 +247,7 @@ const PAGE = `<!doctype html>
       cell(tr, r.refunded ? '−' + fmt(r.refunded) : '', 'num refund');
       cell(tr, freqLabel(r.frequency));
       var c = cell(tr, ''); if (r.campaign) { var t = document.createElement('span'); t.className = 'tag'; t.textContent = r.campaign; c.appendChild(t); }
+      if (r.variant) { var v = document.createElement('span'); v.className = 'tag'; v.title = 'Hirdetésváltozat (utm_content)'; v.textContent = r.variant; c.appendChild(document.createTextNode(' ')); c.appendChild(v); }
       cell(tr, srcLabel(r));
       cell(tr, r.name);
       cell(tr, r.email);
@@ -257,10 +258,10 @@ const PAGE = `<!doctype html>
   }
 
   function csv() {
-    var head = ['datum', 'osszeg_ft', 'visszateritve_ft', 'netto_ft', 'gyakorisag', 'kampany', 'forras', 'nev', 'email', 'stripe_id', 'elofizetes'];
+    var head = ['datum', 'osszeg_ft', 'visszateritve_ft', 'netto_ft', 'gyakorisag', 'kampany', 'valtozat', 'forras', 'nev', 'email', 'stripe_id', 'elofizetes'];
     var esc = function (v) { v = String(v == null ? '' : v); if (/^[=+\\-@\\t\\r]/.test(v)) v = "'" + v; return /[",;\\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     var lines = [head.join(',')].concat(filtered(formState()).map(function (r) {
-      return [when(r.date), r.amount, r.refunded, r.net, freqLabel(r.frequency), r.campaign, srcLabel(r), r.name, r.email, r.id, r.subscription].map(esc).join(',');
+      return [when(r.date), r.amount, r.refunded, r.net, freqLabel(r.frequency), r.campaign, r.variant, srcLabel(r), r.name, r.email, r.id, r.subscription].map(esc).join(',');
     }));
     var blob = new Blob(['\\ufeff' + lines.join('\\r\\n')], { type: 'text/csv;charset=utf-8' });
     var a = document.createElement('a');

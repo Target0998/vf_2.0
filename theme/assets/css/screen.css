@@ -541,6 +541,50 @@ button { font: inherit; cursor: pointer; }
 .camp-btn-light { align-self: flex-start; margin-top: 8px; background: var(--cw-l); color: var(--cw-o); padding: 16px 30px; font-size: 17px; }
 .camp-poster-jobb { width: 500px; aspect-ratio: 2400 / 1944; --bg: var(--cw-d); --color-1: var(--cw-l); }
 
+/* — Campaign: Rendszeres (page-rendszeres.hbs, design 5d) — whole page crimson — */
+.camp-rendszeres { --cw-d: #A21738; --cw-a: #F7CA19; --rsz-t: #FAF0DF; background: var(--cw-d); color: var(--rsz-t); }
+.camp-rendszeres .camp-hero-wrap { background: var(--cw-d); }
+.camp-rendszeres .on-dark > * { max-width: none; }
+.rsz-hero { display: grid; grid-template-columns: minmax(0, 1fr) 480px; gap: 56px; padding: 40px var(--gutter) 88px; align-items: start; max-width: var(--max); margin: 0 auto; box-sizing: border-box; }
+.rsz-copy { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 32px; padding-top: 24px; min-width: 0; }
+.rsz-title { margin: 0; font: 800 52px/1.08 var(--font-heading); letter-spacing: -.025em; color: var(--rsz-t); }
+.nowrap { white-space: nowrap; }
+.rsz-goal { margin: 0; font: 700 30px/1.2 var(--font-heading); letter-spacing: -.01em; color: var(--cw-a); }
+.rsz-progress { width: 100%; max-width: 600px; display: flex; flex-direction: column; gap: 18px; }
+.rsz-bar { height: 22px; border-radius: var(--radius-pill); background: rgba(250,240,223,.22); overflow: hidden; }
+.rsz-bar i { display: block; height: 100%; width: var(--p, 0%); min-width: 22px; background: var(--cw-a); border-radius: inherit; transition: width .6s ease; }
+.rsz-bar-labels { display: flex; justify-content: center; gap: 12px 48px; flex-wrap: wrap; font: 700 14px var(--font-body); letter-spacing: .1em; text-transform: uppercase; }
+.rsz-lead { margin: 0; max-width: 620px; font: 400 19px/1.55 var(--font-body); color: var(--rsz-t); }
+.camp-rendszeres .donate { color: var(--color-text); }
+.camp-rendszeres .donate .btn-primary { background: var(--cw-d); }
+.camp-rendszeres .donate .btn-primary:hover { background: #8a1330; }
+
+.rsz-facts { padding: 110px var(--gutter); display: flex; flex-direction: column; align-items: center; gap: 56px; }
+/* zigzag: one fact per row, alternating left of / right of the centre line */
+.rsz-facts-list { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 1040px; display: flex; flex-direction: column; gap: 22px; font: 700 24px/1.25 var(--font-heading); letter-spacing: -.01em; }
+.rsz-facts-list li { width: 50%; box-sizing: border-box; }
+.rsz-facts-list li:nth-child(odd) { padding-right: 20px; text-align: right; }
+.rsz-facts-list li:nth-child(even) { align-self: flex-end; padding-left: 20px; }
+.rsz-facts-note { margin: 0; max-width: 760px; text-align: center; font: 400 21px/1.5 var(--font-body); }
+
+.rsz-story { padding: 100px var(--gutter) 100px 160px; max-width: var(--max); margin: 0 auto; box-sizing: border-box; }
+.rsz-story::after { content: ""; display: table; clear: both; }
+.rsz-story-img { float: right; width: 540px; aspect-ratio: 1; object-fit: cover; display: block; margin: 0 0 56px 72px; }
+/* paragraphs stay beside the photo (flow-root = no wrapping under it); the ## line clears it, full width */
+.rsz-story-text p { display: flow-root; margin: 0 0 32px; font: 400 19px/1.6 var(--font-body); }
+.rsz-story-text p:first-child { padding-top: 96px; }
+.rsz-story-text h2 { clear: both; margin: 0; font: 800 40px/1.12 var(--font-heading); letter-spacing: -.02em; }
+
+.rsz-cta { padding: 110px var(--gutter) 110px calc(var(--gutter) + 100px); display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 96px; align-items: start; max-width: var(--max); margin: 0 auto; box-sizing: border-box; }
+.rsz-cta-copy { display: flex; flex-direction: column; gap: 32px; }
+.rsz-cta h2 { font: 800 56px/1.05 var(--font-heading); letter-spacing: -.02em; color: var(--rsz-t); text-wrap: balance; }
+.rsz-cta p { margin: 0; font: 400 19px/1.6 var(--font-body); }
+.rsz-cta-actions { display: flex; flex-direction: column; gap: 14px; }
+.rsz-btn-yellow { align-self: stretch; background: var(--cw-a); color: var(--color-text); border-radius: var(--radius-xl); padding: 30px 24px; font-size: 20px; justify-content: center; }
+.rsz-cta .camp-cta-row .btn { color: var(--cw-a); border: 2px solid var(--rsz-t); padding: 14px 8px; font-size: 16px; }
+.rsz-cta .camp-bank { margin-top: 0; }
+.rsz-cta .camp-bank-num { color: var(--cw-d); }
+
 /* ==========================================================================
    3. Ghost content (Koenig)
    ========================================================================== */
@@ -600,6 +644,13 @@ button { font: inherit; cursor: pointer; }
   .camp-thanks { grid-template-columns: 1fr; }
   .camp-thanks-copy { padding: 64px var(--gutter) 24px; }
   .camp-poster-jobb { width: 100%; max-width: 500px; justify-self: end; }
+  .rsz-hero { grid-template-columns: 1fr; gap: 40px; padding-bottom: 64px; }
+  .rsz-hero .camp-donate { max-width: 600px; width: 100%; justify-self: center; }
+  .rsz-facts { padding-block: 72px; }
+  .rsz-story { padding: 64px var(--gutter); }
+  .rsz-story-img { float: none; width: 100%; max-width: 560px; margin: 0 0 40px; }
+  .rsz-story-text p:first-child { padding-top: 0; }
+  .rsz-cta { grid-template-columns: 1fr; gap: 40px; padding: 72px var(--gutter); }
   :root { --gutter: 40px; --section: 72px; }
 
   /* header → hamburger; Támogatom always visible */
@@ -678,6 +729,16 @@ button { font: inherit; cursor: pointer; }
   .camp-story-text p { font-size: 18px; }
   .camp-cta { padding: 28px 20px; margin-inline: var(--gutter); }
   .camp-cta h2 { font-size: 32px; }
+  .rsz-title { font-size: 34px; }
+  .rsz-title .nowrap { white-space: normal; }
+  .rsz-goal { font-size: 24px; }
+  .rsz-bar-labels { font-size: 12px; flex-direction: column; align-items: center; }
+  .rsz-facts-list { grid-template-columns: 1fr; font-size: 20px; row-gap: 18px; }
+  .rsz-facts-list li:nth-child(n) { width: auto; align-self: stretch; padding: 0 0 0 16px; text-align: left; border-left: 3px solid var(--cw-a); }
+  .rsz-facts-note, .rsz-lead { font-size: 18px; }
+  .rsz-story-text h2 { font-size: 28px; }
+  .rsz-cta h2 { font-size: 36px; }
+  .rsz-btn-yellow { padding: 22px; }
   .camp-cta p { font-size: 18px; }
   .camp-thanks h2 { font-size: 38px; }
   .camp-thanks p { font-size: 18px; }

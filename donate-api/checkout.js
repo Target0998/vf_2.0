@@ -6,10 +6,23 @@ export const MIN_AMOUNT = 500;       // Ft
 export const MAX_AMOUNT = 5_000_000; // Ft – sanity cap
 
 // Campaign slug → name shown on Stripe's checkout page and receipt. Unknown slugs are still tagged, shown as-is.
-const CAMPAIGNS = { futas: 'Futás kampány' };
+const CAMPAIGNS = { futas: 'Futás kampány', rendszeres: 'Rendszeres támogatói kampány' };
+
+// UTM tags of the landing URL (e.g. which Facebook video ad the donor came from), copied onto the Stripe objects
+// so donations can be split by ad variant without a tracking pixel. Keys allowed, values trimmed to Stripe's limits.
+const UTM_KEYS = ['source', 'medium', 'campaign', 'content', 'term'];
+function utmMeta(utm) {
+    const out = {};
+    if (!utm || typeof utm !== 'object') return out;
+    for (const k of UTM_KEYS) {
+        const v = typeof utm[k] === 'string' ? utm[k].trim().slice(0, 100) : '';
+        if (v) out[`utm_${k}`] = v;
+    }
+    return out;
+}
 
 /**
- * @param {object} input  { amount: number (Ft), frequency: 'once'|'monthly', email?, name?, newsletter?, campaign?, return_path? }
+ * @param {object} input  { amount: number (Ft), frequency: 'once'|'monthly', email?, name?, newsletter?, campaign?, return_path?, utm? }
  *                         campaign: slug tagged on the Stripe objects (e.g. 'futas'); return_path: where Cancel goes
  * @param {object} env    { STRIPE_SECRET_KEY, SITE_URL }
  * @returns {Promise<{url: string}>}
@@ -77,6 +90,10 @@ export async function createCheckout(input, env) {
     if (campaign) {
         params['metadata[campaign]'] = campaign;
         params[monthly ? 'subscription_data[metadata][campaign]' : 'payment_intent_data[metadata][campaign]'] = campaign;
+    }
+    for (const [k, v] of Object.entries(utmMeta(input.utm))) {
+        params[`metadata[${k}]`] = v;
+        params[monthly ? `subscription_data[metadata][${k}]` : `payment_intent_data[metadata][${k}]`] = v;
     }
     if (email) params.customer_email = email;
 

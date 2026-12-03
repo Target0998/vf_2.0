@@ -1,0 +1,76 @@
+{{!< default}}
+{{!-- Rendszeres támogatói kampány (5d) – slug: rendszeres. Design: Claude Design „Világítani Fogok – oldaltervek”,
+      KaracsonyKampany-5d. A Facebook-videós hirdetések ide visznek (UTM-címkékkel, lásd docs/PROJECT.md → Rendszeres kampány).
+      Excerpt = bevezető bekezdés a számláló alatt
+      Tartalom = a történet a fotó mellett (bekezdések); a ## cím a nagy záró mondat a fotó alatt
+      Kiemelt kép = fotó a történet mellett (és a Facebook-megosztás képe)
+      Számláló (donate-api /supporters, élőben a Stripe-ból, percenként):
+        „Akik már támogatnak” = MINDEN futó havi kártyás támogatás + a rejtett „rendszeres-tamogatok” oldal CÍME (banki állandó átutalások)
+        sáv = ebből az oldal közzétételi dátuma (= kampány kezdete) óta indultak + a rejtett „rendszeres-ujak” oldal CÍME, cél 50
+      A címsor és a tények listája itt, a sablonban van. --}}
+{{#post}}
+<div class="camp camp-rendszeres">
+<div class="on-dark camp-hero-wrap">
+    {{> "header" donate_href="#tamogatas"}}
+    <section class="rsz-hero" id="main">
+        <div class="rsz-copy">
+            <h1 class="rsz-title">A bizalomhoz idő kell<br> A változáshoz jelenlét<br> <span class="nowrap">A jelenléthez pedig támogatók</span></h1>
+            <p class="rsz-goal">50 új rendszeres támogatót keresünk</p>
+
+            {{!-- Akik már támogatnak = every running monthly card supporter in Stripe + the "rendszeres-tamogatok" page title;
+                  bar = new ones since the page's publish date (= campaign start) + the "rendszeres-ujak" page title, goal 50 --}}
+            <div class="rsz-progress" data-supporters data-goal="50" data-since="{{date published_at format="YYYY-MM-DD"}}" data-live="{{@custom.donate_api_url}}"
+                data-manual="{{#get "pages" filter="slug:rendszeres-tamogatok" limit="1"}}{{#foreach pages}}{{title}}{{/foreach}}{{/get}}"
+                data-manual-new="{{#get "pages" filter="slug:rendszeres-ujak" limit="1"}}{{#foreach pages}}{{title}}{{/foreach}}{{/get}}">
+                <div class="rsz-bar" role="progressbar" aria-label="Új rendszeres támogatók a kampány kezdete óta" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0"><i></i></div>
+                <div class="rsz-bar-labels"><span>Akik már támogatnak: <span data-count>…</span> fő</span><span>Új támogatók: <span data-new>0</span> / 50 fő</span></div>
+            </div>
+
+            {{#if custom_excerpt}}<p class="rsz-lead">{{custom_excerpt}}</p>{{/if}}
+        </div>
+        <div id="tamogatas" class="camp-donate">
+            {{> "donate-box" variant="campaign" title="Rendszeres támogató leszek" campaign="rendszeres" return="/rendszeres/" default="monthly"}}
+        </div>
+    </section>
+
+    <section class="rsz-facts" aria-label="Amit eddig elértünk">
+        <ul class="rsz-facts-list">
+            <li>Munkaerőpiaci mentorunk több mint 200 ügyféllel foglalkozott.</li>
+            <li>Adósságkezelésben eddig 150 család kért tőlünk támogatást.</li>
+            <li>Havonta átlagosan 300 ügyfél fordul hozzánk segítségért.</li>
+            <li>10 várandós édesanyát, valamint több mint 60, három év alatti kisgyermeket és családjukat kísérjük.</li>
+            <li>Az idősebb korosztályt támogató alkalmainkon 10–30 fővel dolgozunk.</li>
+            <li>Éjszakai klubunkat 20–30 fiatal látogatja.</li>
+            <li>Kertprogramunkban 45 család vesz részt.</li>
+        </ul>
+        <p class="rsz-facts-note">Rendszeres adományoddal hozzájárulsz ahhoz, hogy munkánkat ne a bizonytalanul érkező források határozzák meg, hanem a helyi gyerekek és családok szükségletei.</p>
+    </section>
+
+    <section class="rsz-story">
+        {{!-- photo first and floated right, so the ## closing sentence (clear: both) runs full width below it --}}
+        {{#if feature_image}}{{> "feature-img" class="rsz-story-img" sizes="(max-width: 1100px) 100vw, 540px"}}{{/if}}
+        <div class="rsz-story-text">{{content}}</div>
+    </section>
+
+    <section class="rsz-cta" aria-labelledby="cta-title">
+        <div class="rsz-cta-copy">
+            <h2 id="cta-title">Legyél te is az 50 új rendszeres támogatónk egyike</h2>
+            <p>Rendszeres adományoddal hozzájárulsz ahhoz, hogy a kerecsendi gyerekek és családok az év minden napján számíthassanak ránk.</p>
+            <p>Bármilyen összeggel csatlakozol, közös munkánk részévé válsz.</p>
+        </div>
+        <div class="rsz-cta-actions">
+            <a class="btn rsz-btn-yellow" href="#tamogatas">Támogatom az egyesületet</a>
+            <div class="camp-cta-row">
+                <a class="btn btn-outline-light" href="https://www.facebook.com/sharer/sharer.php?u={{url absolute="true"}}" target="_blank" rel="noopener">Megosztom</a>
+                <button type="button" class="btn btn-outline-light" data-copy-link="{{url absolute="true"}}">Link másolása</button>
+            </div>
+            <div class="camp-bank">
+                <span class="camp-bank-label">ÁTUTALÁSSAL</span>
+                <span class="camp-bank-num">OTP Bank · {{@custom.bank_account}}</span>
+                <span>Világítani Fogok Egyesület · Közlemény: Rendszeres támogatás</span>
+            </div>
+        </div>
+    </section>
+</div>
+</div>
+{{/post}}

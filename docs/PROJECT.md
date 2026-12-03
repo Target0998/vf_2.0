@@ -84,6 +84,7 @@ docs/                     this file + TRACKER.md
 | `/rolunk/` | `page-rolunk.hbs` | Page `rolunk` + `#idovonal`, `#ertek`, `rolunk-kuldetes` block pages |
 | `/koszonjuk/` | `page-koszonjuk.hbs` | Page `koszonjuk` (excerpt = fallback text) |
 | `/futas/` | `page-futas.hbs` | Futás campaign (design `design/2026-10-futas-kampany/`). Page `futas`: title (`*…*` highlighted), excerpt = subtitle, content = story (first paragraph large, `##` = highlighted sentence), feature image = photo + share image. **Raised amount = title of the hidden page `futas-gyujtes` (by hand: bank transfers and other confirmed non-card amounts) + card donations live from Stripe** (`donate-api` `GET /campaign/futas`, refreshed every minute). Donations are tagged `campaign=futas` in Stripe; cancel returns to `/futas/`. **Live map** (`#elo`): see "Live run map" below |
+| `/rendszeres/` | `page-rendszeres.hbs` | Rendszeres (monthly) supporter campaign, design 5d (Claude Design „Világítani Fogok – oldaltervek” → KaracsonyKampany-5d). Target of the Facebook video ads. Page `rendszeres`: excerpt = intro under the counter, content = story beside the photo (paragraphs; `##` = big closing sentence below it), feature image = photo + share image. Headline and the facts list are in the template. **Counter = people.** "Akik már támogatnak" = **every** running monthly card subscription in Stripe (active or past_due, from any page) + title of the hidden page `rendszeres-tamogatok` (bank standing orders, by hand). The bar = the new ones since the page's **publish date** (= campaign start; change it in Ghost to move the start) + title of the hidden page `rendszeres-ujak`, goal 50 (`donate-api` `GET /supporters?since=YYYY-MM-DD` → `{running, new}`, cached 1 min). Created by `scripts/content.mjs --only=rendszeres`. Measuring the ads: "Campaign measurement without a pixel" below |
 | `/tevekenysegunk/`, `/galeria/`, `/kapcsolat/`, `/atlathatosag/`, `/adatvedelem/`, `/top-plusz/` | `page.hbs` | The page itself (filled by `scripts/content.mjs` from the old site; not designed yet). All content and PDFs are hosted by Ghost (uploaded by the script). New documents: add a Ghost file card or a row in the table. `/adatvedelem/` is generated from `Adatvédelmi.md` |
 | `/en/` | – | **Doesn't exist yet**; the HU/EN switch is hidden |
 
@@ -97,7 +98,7 @@ docs/                     this file + TRACKER.md
 
 ### Donation
 1. In the donate box (`partials/donate-box.hbs` + `main.js`) the visitor picks Egyszeri/Havi and an amount. The impact text and button label update as they choose.
-2. On submit, JS POSTs `{amount, frequency, name?, email?, campaign?, return_path?}` to the **donate_api_url** theme setting (staging: `https://staging.vilagitanifogok.hu/api/donate/checkout`).
+2. On submit, JS POSTs `{amount, frequency, name?, email?, campaign?, return_path?, utm?}` (`utm` = the landing URL's `utm_*` tags, see below) to the **donate_api_url** theme setting (staging: `https://staging.vilagitanifogok.hu/api/donate/checkout`).
 3. `checkout.js` checks the amount (500 – 5 000 000 Ft) and creates a Stripe Checkout Session. One-off uses `mode: payment`; monthly uses `mode: subscription` with interval month. It returns the session URL.
 4. The browser goes to Stripe's hosted checkout. On success Stripe sends it back to `/koszonjuk/?a=<amount>&f=<once|monthly>&session_id=…`, and `main.js` writes the thank-you text from those parameters.
 5. With no `STRIPE_SECRET_KEY`, **mock mode** skips Stripe and goes straight to `/koszonjuk/…&mock=1`.
@@ -154,6 +155,23 @@ The relay's "baton" is a phone running **Traccar Client** (free, iOS/Android). I
 
 ### Staff login
 - `/ghost/`. In production, logging in from a new device needs an email code (`staffDeviceVerification`), so Mailgun must be working.
+
+### Campaign measurement without a pixel (Facebook video A/B)
+No Meta Pixel, no cookies: every ad links to the campaign page with its own **UTM tags**, and two systems we already run record them.
+
+**Ad link** (one per video, only `utm_content` differs):
+```
+https://vilagitanifogok.hu/rendszeres/?utm_source=facebook&utm_medium=paid_video&utm_campaign=rendszeres-2026&utm_content=video-a
+```
+Keep the values short, lowercase, no accents. Facebook's own `fbclid` is ignored.
+
+| Question | Where to look |
+|---|---|
+| Reach, views, ThruPlay, cost, link clicks per video | Ads Manager. Run it as an **A/B test** (Experiments), so Meta splits the audience between the videos |
+| Visits per video on our site | Ghost Admin → Analytics (Tinybird): the browser sends `utm_*` with each page view, stored per session (`utm_content` = video). No IP, no cookie |
+| Donations per video | `main.js` sends the landing URL's `utm_*` with the checkout; `checkout.js` copies them (max. 100 chars, known keys only) into the Stripe metadata of the session and of the PaymentIntent / Subscription. The organisers' list (`/api/donate/admin/`) shows `utm_content` as a second tag next to the campaign, and the CSV has a `valtozat` column |
+
+Limits: only people who **click** are counted (no view-through, no cross-device). The tags are read from the address bar at the moment of donating, nothing is stored in the browser, so a visitor who leaves the page and comes back later without the tags counts as untagged.
 
 ### Web analytics (Tinybird)
 Ghost 6's built-in, cookieless statistics (Admin → Analytics). Page views go from the browser to `/.ghost/analytics/` on our own domain → **traffic-analytics** (container on our server: drops the IP, adds a daily-salted session id) → **Tinybird Cloud, EU (Frankfurt)**, where Ghost reads the stats from. Self-hosting Tinybird isn't an option: its self-managed version is beta, "not for production", and needs 4 vCPU / 16 GB RAM.

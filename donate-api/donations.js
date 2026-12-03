@@ -57,6 +57,7 @@ async function load(key) {
             frequency: sub ? 'monthly' : 'once',
             campaign: meta.campaign || '',
             source: meta.source || '',
+            variant: meta.utm_content || '',   // ad variant from the landing URL's utm_content (checkout.js)
             subscription: sub || '',
             name: charge.billing_details?.name || '',
             email: charge.billing_details?.email || pi.receipt_email || ''
