@@ -757,9 +757,9 @@ button { font: inherit; cursor: pointer; }
   .rsz-goal { font-size: 24px; }
   .rsz-bar-labels { font-size: 12px; flex-direction: column; align-items: center; }
   .rsz-facts-list { grid-template-columns: 1fr; font-size: 20px; row-gap: 18px; }
-  .rsz-facts-list li:nth-child(n) { width: auto; align-self: stretch; }
-  .rsz-facts-list li:nth-child(odd) { padding: 0 36px 0 0; text-align: left; }
-  .rsz-facts-list li:nth-child(even) { padding: 0 0 0 36px; text-align: right; }
+  .rsz-facts-list { font-weight: 400; }
+  .rsz-facts-list li:nth-child(n) { width: auto; align-self: stretch; padding: 0 0 0 16px; text-align: left; border-left: 3px solid var(--cw-a); }
+  .rsz-facts-note { font-weight: 700; }
   .rsz-facts-note, .rsz-lead { font-size: 18px; }
   .rsz-story-text h2 { font-size: 28px; }
   .rsz-cta h2 { font-size: 36px; }
