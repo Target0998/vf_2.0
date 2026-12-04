@@ -11,6 +11,9 @@
 {{#post}}
 <div class="camp camp-rendszeres">
 <div class="on-dark camp-hero-wrap">
+    {{!-- 5c line drawing: wide screens one continuous drawing behind the page (.rsz-lines, 1440 px wide, centred),
+          narrow screens separate strips between the sections (.rsz-strip). Design: KaracsonyKampany-5c(-mobil). --}}
+    <img class="rsz-lines" src="{{asset "images/vf/rendszeres/vonal-desktop.svg"}}" alt="" aria-hidden="true" width="1440" height="3938">
     {{> "header" donate_href="#tamogatas"}}
     <section class="rsz-hero" id="main">
         <div class="rsz-copy">
@@ -36,7 +39,9 @@
         </div>
     </section>
 
+    <img class="rsz-strip" src="{{asset "images/vf/rendszeres/vonal-m1.svg"}}" alt="" aria-hidden="true" width="390" height="170">
     <section class="rsz-facts" aria-label="Amit eddig elértünk">
+        <img class="rsz-moon" src="{{asset "images/vf/rendszeres/hold.png"}}" alt="" aria-hidden="true" width="120" height="138">
         <ul class="rsz-facts-list">
             <li>Munkaerőpiaci mentorunk több mint 200 ügyféllel foglalkozott.</li>
             <li>Adósságkezelésben eddig 150 család kért tőlünk támogatást.</li>
@@ -49,12 +54,14 @@
         <p class="rsz-facts-note">Rendszeres adományoddal hozzájárulsz ahhoz, hogy munkánkat ne a bizonytalanul érkező források határozzák meg, hanem a helyi gyerekek és családok szükségletei.</p>
     </section>
 
+    <img class="rsz-strip" src="{{asset "images/vf/rendszeres/vonal-m2.svg"}}" alt="" aria-hidden="true" width="390" height="130">
     <section class="rsz-story">
         {{!-- wide: photo floated right, the ## closing sentence (clear: both) runs full width below it; narrow: centred, medium size --}}
         {{#if feature_image}}{{> "feature-img" class="rsz-story-img" sizes="(max-width: 1100px) 480px, 540px"}}{{/if}}
         <div class="rsz-story-text">{{content}}</div>
     </section>
 
+    <img class="rsz-strip" src="{{asset "images/vf/rendszeres/vonal-m3.svg"}}" alt="" aria-hidden="true" width="390" height="130">
     <section class="rsz-cta" aria-labelledby="cta-title">
         <div class="rsz-cta-copy">
             <h2 id="cta-title">Legyél te is az 50 új rendszeres támogatónk egyike</h2>
@@ -74,6 +81,7 @@
             </div>
         </div>
     </section>
+    <img class="rsz-strip rsz-strip-end" src="{{asset "images/vf/rendszeres/vonal-m4.svg"}}" alt="" aria-hidden="true" width="390" height="300">
 </div>
 </div>
 {{/post}}

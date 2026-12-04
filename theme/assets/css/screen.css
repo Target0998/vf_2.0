@@ -589,6 +589,16 @@ button { font: inherit; cursor: pointer; }
 .rsz-cta .camp-cta-row .btn { color: var(--cw-a); border: 2px solid var(--rsz-t); padding: 14px 8px; font-size: 16px; }
 .rsz-cta .camp-bank { margin-top: 0; }
 .rsz-cta .camp-bank-num { color: var(--cw-d); }
+/* 5c line drawing. Wide: one drawing behind the whole page, drawn for a 1440 px frame and centred, so it lines up
+   with the design at 1440 and is cropped evenly on narrower screens. The sections sit above it (z-index 1).
+   Narrow (<= 1100 px): the drawing is off; strips between the sections take over (.rsz-strip). */
+.camp-rendszeres .camp-hero-wrap { position: relative; overflow: hidden; }
+.rsz-lines { position: absolute; top: 0; left: 50%; width: 1440px; max-width: none; height: auto; margin: 0 0 0 -720px; pointer-events: none; z-index: 0; }
+.camp-rendszeres .camp-hero-wrap > :not(.rsz-lines) { position: relative; z-index: 1; }
+.camp-rendszeres .site-header { z-index: 2; }
+.rsz-strip { display: none; }
+.rsz-facts { position: relative; }
+.rsz-moon { position: absolute; left: 84px; top: 96px; width: 120px; height: auto; pointer-events: none; }
 
 /* ==========================================================================
    3. Ghost content (Koenig)
@@ -656,6 +666,11 @@ button { font: inherit; cursor: pointer; }
   .rsz-story-img { float: none; width: 100%; max-width: 480px; margin: 0 auto 40px; }
   .rsz-story-text p:first-child { padding-top: 0; }
   .rsz-cta { grid-template-columns: 1fr; gap: 40px; padding: 72px var(--gutter); }
+  .rsz-lines { display: none; }
+  .rsz-strip { display: block; width: 100%; max-width: 700px; height: auto; margin: 0 auto; pointer-events: none; }
+  .rsz-hero { padding-bottom: 8px; }
+  .rsz-facts, .rsz-story, .rsz-cta { padding-block: 8px; }
+  .rsz-moon { position: static; width: 60px; align-self: center; }
   :root { --gutter: 40px; --section: 72px; }
 
   /* header → hamburger; Támogatom always visible */
@@ -739,7 +754,9 @@ button { font: inherit; cursor: pointer; }
   .rsz-goal { font-size: 24px; }
   .rsz-bar-labels { font-size: 12px; flex-direction: column; align-items: center; }
   .rsz-facts-list { grid-template-columns: 1fr; font-size: 20px; row-gap: 18px; }
-  .rsz-facts-list li:nth-child(n) { width: auto; align-self: stretch; padding: 0 0 0 16px; text-align: left; border-left: 3px solid var(--cw-a); }
+  .rsz-facts-list li:nth-child(n) { width: auto; align-self: stretch; }
+  .rsz-facts-list li:nth-child(odd) { padding: 0 36px 0 0; text-align: left; }
+  .rsz-facts-list li:nth-child(even) { padding: 0 0 0 36px; text-align: right; }
   .rsz-facts-note, .rsz-lead { font-size: 18px; }
   .rsz-story-text h2 { font-size: 28px; }
   .rsz-cta h2 { font-size: 36px; }
