@@ -3,6 +3,8 @@
       variant="page"      → nagy változat a Támogatás oldalra (név, e-mail, hírlevél)
       variant="campaign"  → kampányoldal: nagy változat + title="…" campaign="futas" return="/futas/" default="once"
       (a kis változat címe: Theme settings → donate_title)
+      amount1–3="5 000" / message1–3="…" → az adott oldalon felülírja a Theme settings összegeit, ill. a
+      „Havonta X Ft: hatás.” mondat helyett ezt a teljes szöveget írja ki a visszajelzés-dobozba (pl. /rendszeres/)
     Összegek és hatás-szövegek: Ghost Admin → Design → Theme settings. Működés: assets/js/main.js
 --}}
 <form class="donate{{#match variant "page"}} donate-lg{{/match}}{{#match variant "campaign"}} donate-lg donate-campaign{{/match}}" data-donate
@@ -23,9 +25,9 @@
     </div>
 
     <div class="amounts" role="group" aria-label="Összeg">
-        <button type="button" class="amount" aria-pressed="true" data-amount="{{@custom.tier_1_amount}}" data-impact="{{@custom.tier_1_impact}}">{{@custom.tier_1_amount}} Ft</button>
-        <button type="button" class="amount" aria-pressed="false" data-amount="{{@custom.tier_2_amount}}" data-impact="{{@custom.tier_2_impact}}">{{@custom.tier_2_amount}} Ft</button>
-        <button type="button" class="amount" aria-pressed="false" data-amount="{{@custom.tier_3_amount}}" data-impact="{{@custom.tier_3_impact}}">{{@custom.tier_3_amount}} Ft</button>
+        <button type="button" class="amount" aria-pressed="true" data-amount="{{#if amount1}}{{amount1}}{{else}}{{@custom.tier_1_amount}}{{/if}}" data-impact="{{@custom.tier_1_impact}}"{{#if message1}} data-message="{{message1}}"{{/if}}>{{#if amount1}}{{amount1}}{{else}}{{@custom.tier_1_amount}}{{/if}} Ft</button>
+        <button type="button" class="amount" aria-pressed="false" data-amount="{{#if amount2}}{{amount2}}{{else}}{{@custom.tier_2_amount}}{{/if}}" data-impact="{{@custom.tier_2_impact}}"{{#if message2}} data-message="{{message2}}"{{/if}}>{{#if amount2}}{{amount2}}{{else}}{{@custom.tier_2_amount}}{{/if}} Ft</button>
+        <button type="button" class="amount" aria-pressed="false" data-amount="{{#if amount3}}{{amount3}}{{else}}{{@custom.tier_3_amount}}{{/if}}" data-impact="{{@custom.tier_3_impact}}"{{#if message3}} data-message="{{message3}}"{{/if}}>{{#if amount3}}{{amount3}}{{else}}{{@custom.tier_3_amount}}{{/if}} Ft</button>
         <button type="button" class="amount" aria-pressed="false" data-amount="custom">Egyéb</button>
     </div>
 
@@ -37,7 +39,7 @@
 
     <div class="impact" aria-live="polite">
         <img src="{{asset "images/vf/logo-mark.svg"}}" alt="" width="26" height="26">
-        <span data-impact-text>Havonta {{@custom.tier_1_amount}} Ft: {{@custom.tier_1_impact}}.</span>
+        <span data-impact-text>{{#if message1}}{{message1}}{{else}}Havonta {{@custom.tier_1_amount}} Ft: {{@custom.tier_1_impact}}.{{/if}}</span>
     </div>
 
     {{#if variant}}
@@ -50,7 +52,7 @@
         </div>
     {{/if}}
 
-    <button type="submit" class="btn btn-primary btn-lg btn-block" data-cta>Támogatom havi {{@custom.tier_1_amount}} Ft-tal</button>
+    <button type="submit" class="btn btn-primary btn-lg btn-block" data-cta>Támogatom havi {{#if amount1}}{{amount1}}{{else}}{{@custom.tier_1_amount}}{{/if}} Ft-tal</button>
     <span class="donate-cancel" data-monthly-only>A havi támogatást bármikor lemondhatod.</span>
     <p class="donate-error" role="alert" hidden></p>
 

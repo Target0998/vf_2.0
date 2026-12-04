@@ -74,10 +74,11 @@
             var b = amtBtns[state.index];
             var raw = b.getAttribute('data-amount');
             if (raw === 'custom') return { custom: true, amount: parseAmount(customInput.value) };
-            return { custom: false, amount: parseAmount(raw), impact: b.getAttribute('data-impact') };
+            return { custom: false, amount: parseAmount(raw), impact: b.getAttribute('data-impact'), message: b.getAttribute('data-message') };
         }
 
         function note(c, monthly) {
+            if (c.message) return c.message; // per-page text from the partial (message1–3), shown as is
             return (monthly ? 'Havonta ' : '') + fmt(c.amount) + ' Ft: ' + c.impact + '.';
         }
 
@@ -94,7 +95,7 @@
             Array.prototype.forEach.call(amtBtns, function (b) {
                 var raw = b.getAttribute('data-amount');
                 if (raw === 'custom') return;
-                var c = { amount: parseAmount(raw), impact: b.getAttribute('data-impact') };
+                var c = { amount: parseAmount(raw), impact: b.getAttribute('data-impact'), message: b.getAttribute('data-message') };
                 [true, false].forEach(function (monthly) {
                     impactText.textContent = note(c, monthly);
                     max = Math.max(max, impactBox.offsetHeight);
