@@ -214,7 +214,7 @@ async function promoteDoc(type, slug) {
             if (tw !== tn) bits.push(`text ${tw.length} → ${tn.length} chars`);
             if (iw.join() !== inn.join()) bits.push(`images [${iw.join(', ')}] → [${inn.join(', ')}]`);
             changes.push(`content: ${bits.join('; ') || 'formatting/cards'}`);
-        } else if (/image$/.test(f)) changes.push(`${f}: ${was ? path.basename(was) : '–'} → ${now ? path.basename(now) : '–'}`);
+        } else if (/image$/.test(f) && typeof (now ?? was) === 'string') changes.push(`${f}: ${was ? path.basename(was) : '–'} → ${now ? path.basename(now) : '–'}`);
         else changes.push(`${f}: ${short(was)} → ${short(now)}`);
     }
     if (b && !changes.length) return console.log(`= ${one} ${slug}: same on both`);
