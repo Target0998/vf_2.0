@@ -592,9 +592,9 @@ button { font: inherit; cursor: pointer; }
 /* 5c line drawing. Wide: one drawing behind the whole page, drawn for a 1440 px frame and centred, so it lines up
    with the design at 1440 and is cropped evenly on narrower screens. The sections sit above it (z-index 1).
    Narrow (<= 1100 px): the drawing is off; strips between the sections take over (.rsz-strip). */
-/* min-height = the drawing's height (3938 px, its lowest stroke ends near 3950) + a little air, so the footer
-   never cuts off the sparkler at the bottom; the narrow layout resets it */
-.camp-rendszeres .camp-hero-wrap { position: relative; overflow: hidden; min-height: 3990px; }
+/* min-height a bit under the drawing's height (3938 px): the sparkler stays whole, the very bottom of the strokes
+   is cut by the footer, no empty band below; the narrow layout resets it */
+.camp-rendszeres .camp-hero-wrap { position: relative; overflow: hidden; min-height: 3880px; }
 .rsz-lines { position: absolute; top: 0; left: 50%; width: 1440px; max-width: none; height: auto; margin: 0 0 0 -720px; pointer-events: none; z-index: 0; }
 .camp-rendszeres .camp-hero-wrap > :not(.rsz-lines) { position: relative; z-index: 1; }
 .camp-rendszeres .site-header { z-index: 2; }
