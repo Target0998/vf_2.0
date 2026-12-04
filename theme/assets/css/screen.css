@@ -592,7 +592,9 @@ button { font: inherit; cursor: pointer; }
 /* 5c line drawing. Wide: one drawing behind the whole page, drawn for a 1440 px frame and centred, so it lines up
    with the design at 1440 and is cropped evenly on narrower screens. The sections sit above it (z-index 1).
    Narrow (<= 1100 px): the drawing is off; strips between the sections take over (.rsz-strip). */
-.camp-rendszeres .camp-hero-wrap { position: relative; overflow: hidden; }
+/* min-height = the drawing's height (3938 px, its lowest stroke ends near 3950) + a little air, so the footer
+   never cuts off the sparkler at the bottom; the narrow layout resets it */
+.camp-rendszeres .camp-hero-wrap { position: relative; overflow: hidden; min-height: 3990px; }
 .rsz-lines { position: absolute; top: 0; left: 50%; width: 1440px; max-width: none; height: auto; margin: 0 0 0 -720px; pointer-events: none; z-index: 0; }
 .camp-rendszeres .camp-hero-wrap > :not(.rsz-lines) { position: relative; z-index: 1; }
 .camp-rendszeres .site-header { z-index: 2; }
@@ -667,6 +669,7 @@ button { font: inherit; cursor: pointer; }
   .rsz-story-text p:first-child { padding-top: 0; }
   .rsz-cta { grid-template-columns: 1fr; gap: 40px; padding: 72px var(--gutter); }
   .rsz-lines { display: none; }
+  .camp-rendszeres .camp-hero-wrap { min-height: 0; }
   .rsz-strip { display: block; width: 100%; max-width: 700px; height: auto; margin: 0 auto; pointer-events: none; }
   .rsz-hero { padding-bottom: 8px; }
   .rsz-facts, .rsz-story, .rsz-cta { padding-block: 8px; }
