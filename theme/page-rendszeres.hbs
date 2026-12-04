@@ -50,8 +50,8 @@
     </section>
 
     <section class="rsz-story">
-        {{!-- photo centred above the text at a medium size --}}
-        {{#if feature_image}}{{> "feature-img" class="rsz-story-img" sizes="(max-width: 560px) 100vw, 480px"}}{{/if}}
+        {{!-- wide: photo floated right, the ## closing sentence (clear: both) runs full width below it; narrow: centred, medium size --}}
+        {{#if feature_image}}{{> "feature-img" class="rsz-story-img" sizes="(max-width: 1100px) 480px, 540px"}}{{/if}}
         <div class="rsz-story-text">{{content}}</div>
     </section>
 
