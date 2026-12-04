@@ -757,7 +757,7 @@ button { font: inherit; cursor: pointer; }
   .rsz-goal { font-size: 24px; }
   .rsz-bar-labels { font-size: 12px; flex-direction: column; align-items: center; }
   .rsz-facts-list { grid-template-columns: 1fr; font-size: 20px; row-gap: 18px; }
-  .rsz-facts-list { font-weight: 400; }
+  .rsz-facts-list { font: 400 19px/1.45 var(--font-body); letter-spacing: 0; } /* Bricolage has no 400 face: body font */
   .rsz-facts-list li:nth-child(n) { width: auto; align-self: stretch; padding: 0 0 0 16px; text-align: left; border-left: 3px solid var(--cw-a); }
   .rsz-facts-note { font-weight: 700; }
   .rsz-facts-note, .rsz-lead { font-size: 18px; }
